@@ -52,7 +52,7 @@ Then open http://localhost:8080. Email stays off without a Sprite.
 The live copy was set up like this, with `fly` v0.5.45:
 
 ```sh
-fly sprites create -o ORG step-into-the-screenshot --image ghcr.io/malbolged/step-into-the-screenshot:v4 --service http:8080 --idle-timeout 2m --skip-console
+fly sprites create -o ORG step-into-the-screenshot --image ghcr.io/malbolged/step-into-the-screenshot:v5 --service http:8080 --idle-timeout 2m --skip-console
 fly sprites config update -o ORG step-into-the-screenshot --url-auth public
 fly sprites exec -o ORG -s step-into-the-screenshot -- sh -c 'echo PUBLIC_URL=https://YOUR-SPRITE.sprites.app > /data/env; pkill -f /app/server.py'
 ```
@@ -86,7 +86,15 @@ Other tests: one desk cannot reach another or the internet (`walls.py`), the ema
 
 On the live Sprite, `save.py` and the demo film both worked, rebuilding in 1.9 seconds. The long journey test ran only on a local copy.
 
-**One real phone photo, by real email:** sent to the live Sprite's AgentMail inbox, answered in about 40 seconds. It found the right moment, but wrongly marked six places as different, because the monitor was curved and the matcher expects a flat one. On computer-made photos of curved monitors ([`curved.py`](tests/curved.py)) it finds the right moment in 45 of 48, but calls only 1 of them the same. So with a curved monitor, expect "Close, but not the same", and look at the two pictures before you open it. Every other phone photo in these tests was made by a program.
+**Curved monitors.** The first real phone photo, sent by real email to the live Sprite, was answered in about 40 seconds with the right moment, but six places were wrongly marked as different. The monitor was curved and the matcher expected a flat one. It now also models a curved screen and lines up window edges, and that same photo matches with nothing marked. It is still only one real photo. Every other phone photo in these tests was made by a program.
+
+| Check of the new matcher | Result |
+|---|---|
+| Curved monitor photos, first try ([`curved.py`](tests/curved.py)) | **Failed.** 41 of 48 kept screens accepted (mark: 90%), and one never-kept screen too |
+| Curved monitor photos, final version, new photos ([log](tests/CURVED_seed9000.txt)) | 46 of 48 accepted. Two of 24 never-kept drawings were wrongly accepted, so it **missed** the "none" part of its mark. The older matcher accepts the same two drawings in flat photos |
+| 216 flat photos used before | All 144 kept screens accepted, 3 of 72 never-kept ones too: the same as before the change |
+| Plain, resized and cropped screenshots ([`normal.py`](tests/normal.py)) | The same answer as before the change on all 192. 5 of 48 crops were matched to a near-twin moment |
+| Journeys again ([log](tests/JOURNEYS_seed13.txt)) | Passed, 19 of 20. One lost a typed word, which did not happen again in three repeats |
 
 ## What it cannot do
 

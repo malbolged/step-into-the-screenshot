@@ -4,7 +4,8 @@ Plain picture comparison, no AI model and no hidden tag. A picture can be a scre
 copy or a phone photo of the screen.
 
  1. find      distinctive points shared with the saved screens
- 2. straighten  fit exactly what a camera does: tilt (8 numbers) and lens bend (2 numbers), never a free stretch
+ 2. straighten  fit exactly what a camera does: tilt (8 numbers), lens bend (3 numbers)
+                and the bend of a curved monitor (4 numbers), never a free stretch
  3. relight   undo colour cast, uneven light and soft glare
  4. compare   the answer is the moment whose WORST spot fits best; spots that do not fit are reported
 """
@@ -15,7 +16,7 @@ import cv2
 import numpy as np
 
 W, H = 1280, 800
-LIMIT = 0.90          # worst spot at or above this: "something is different here"
+LIMIT = 0.80          # worst spot at or above this: "something is different here"
 SIFT = cv2.SIFT_create(5000)
 POOL = ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 1))
 
@@ -58,34 +59,72 @@ def _rough(kq, dq, r):
 
 # ---------------------------------------------------------------- 2. straighten
 def _cam(p, X, c, S):
-    d = p[6] * X[:, 0] + p[7] * X[:, 1] + 1
-    u = np.stack([(p[0] * X[:, 0] + p[1] * X[:, 1] + p[2]) / d, (p[3] * X[:, 0] + p[4] * X[:, 1] + p[5]) / d], 1) - c / S
+    t = X[:, 0] - W / 2000; z = t * t          # a curved monitor: its sides come forward (z) and look narrower (x)
+    x = X[:, 0] - p[13] * z * t / 6; z = z - p[13] * z * z / 12
+    d = p[6] * x + p[7] * X[:, 1] + 1 + p[12] * z
+    u = np.stack([(p[0] * x + p[1] * X[:, 1] + p[2] + p[10] * z) / d, (p[3] * x + p[4] * X[:, 1] + p[5] + p[11] * z) / d], 1) - c / S
     r = (u * u).sum(1, keepdims=True)
-    return (u * (1 + p[8] * r + p[9] * r * r) + c / S) * S
+    return (u * (1 + p[8] * r + p[9] * r * r + p[14] * r * r * r) + c / S) * S
 
 
-def _fit(X, Y, p, c, S, scale):
-    X = X / 1000
-    J = np.zeros((2 * len(X), 10))
+def _fit(X, Y, p, c, S, scale, Xe=None, Ye=None, Ne=None):
+    """X lands on Y; Xe lies on a straight edge, so only its distance across that edge (direction Ne in the photo) counts"""
+    m = len(X); X = X / 1000
+    if Xe is not None: X, Y = np.concatenate([X, Xe / 1000]), np.concatenate([Y, Ye])
+    N = len(X); J = np.zeros((m * 2 + N - m, 15))
+
+    def flat(e): return e.ravel() if N == m else np.concatenate([e[:m].ravel(), (e[m:] * Ne).sum(1)])
     for _ in range(25):
-        e = _cam(p, X, c, S) - Y
-        n = np.sqrt((e * e).sum(1))
-        w = np.repeat(1 / (1 + (n / scale) ** 2) ** 2, 2)
-        for i in range(10):
+        v = _cam(p, X, c, S) - Y; e = flat(v)
+        n = np.sqrt((v[:m] * v[:m]).sum(1))
+        w = 1 / (1 + (np.concatenate([np.repeat(n, 2), e[2 * m:]]) / scale) ** 2) ** 2
+        for i in range(15):
             q = p.copy(); q[i] += 1e-6
-            J[:, i] = ((_cam(q, X, c, S) - Y - e) / 1e-6).ravel()
+            J[:, i] = flat((_cam(q, X, c, S) - Y - v) / 1e-6)
         A = J.T @ (J * w[:, None])
         A += np.diag(np.diag(A) * 1e-4 + 1e-12)
-        g = J.T @ (w * e.ravel())
-        for i, k in ((8, 1e1), (9, 1e2)):
+        g = J.T @ (w * e)
+        for i, k in ((8, 1e1), (9, 1e2), (10, 1e1), (11, 1e1), (12, 1e1), (13, 1e1), (14, 1e2)):
             A[i, i] += k; g[i] += k * p[i]
         s = np.linalg.solve(A, g); p = p - s
-        if np.abs(s).max() < 1e-7:
+        if np.abs(s).max() < 1e-6:
             break
     return p, n
 
 
-_GRID = np.stack(np.meshgrid(np.arange(W), np.arange(H)), -1).reshape(-1, 2).astype(np.float64) / 1000
+def _edges(g):
+    """places on long straight edges (window frames, table lines), spread over the screen -> [(points, lies flat?)]"""
+    out = []
+    for flat in (True, False):
+        a = g if flat else g.T; d = np.abs(cv2.boxFilter(cv2.Sobel(a, cv2.CV_32F, 0, 1, ksize=3), -1, (41, 1))); h, w = a.shape
+        d[(d < cv2.dilate(d, np.ones((9, 1)))) | (d < 40)] = 0; d[:12] = 0; d[-12:] = 0; pts = []
+        for x in range(24, w - 23, 32):
+            y = np.argsort(-d[:, x])[:14]; y = y[d[y, x] > 0]; pts.append(np.stack([np.full(len(y), x), y], 1))
+        out.append((np.concatenate(pts), flat))
+    return out
+
+
+def _slide(a, b, pts, reach):
+    """how far has each flat edge moved up or down between a and b? -> (shift, sure of it)"""
+    half = 9; A, B = (cv2.boxFilter(x.astype(np.float32), -1, (41, 1)) for x in (a, b)); h = a.shape[0]
+    x, y = pts[:, 0], pts[:, 1]; rows = np.arange(-half, half + 1); pa = A[np.clip(y[:, None] + rows, 0, h - 1), x[:, None]]
+    pa = pa - pa.mean(1, keepdims=True); na = np.sqrt((pa * pa).sum(1)) + 1e-3; C = []
+    for s in range(-reach, reach + 1):
+        q = B[np.clip(y[:, None] + rows + s, 0, h - 1), x[:, None]]; q = q - q.mean(1, keepdims=True); C.append((pa * q).sum(1) / na / (np.sqrt((q * q).sum(1)) + 8))
+    C = np.stack(C, 1); i = C.argmax(1); k = np.arange(len(C)); best = C[k, i]; ok = (i > 0) & (i < 2 * reach) & (best > .75)
+    far = np.abs(np.arange(C.shape[1])[None] - i[:, None]) > 3; ok &= best > np.where(far, C, -1).max(1) + .08       # a second place that fits as well: do not guess
+    j = np.clip(i, 1, 2 * reach - 1); l, m, r = C[k, j - 1], C[k, j], C[k, j + 1]
+    return i - reach + np.where(ok, .5 * (l - r) / np.minimum(l - 2 * m + r, -1e-6), 0), ok
+
+
+# the camera formula is worked out every 8 pixels and filled in between, which is exact to a few thousandths of a pixel
+def _between(m):
+    k = np.arange(8, dtype=np.float32) / 8
+    m = (m[:, :-1, None] * (1 - k) + m[:, 1:, None] * k).reshape(len(m), W)
+    return (m[:-1, None] * (1 - k)[:, None] + m[1:, None] * k[:, None]).reshape(H, W)
+
+
+_GRID = np.stack(np.meshgrid(np.arange(0, W + 1, 8), np.arange(0, H + 1, 8)), -1).reshape(-1, 2).astype(np.float64) / 1000
 
 
 def _straighten(q, h, r):
@@ -93,25 +132,31 @@ def _straighten(q, h, r):
     c, S = np.array([qw / 2, qh / 2]), qw / 2
     hi = np.linalg.inv(h); hi /= hi[2, 2]
     p = np.array([hi[0, 0] * 1000 / S, hi[0, 1] * 1000 / S, hi[0, 2] / S, hi[1, 0] * 1000 / S, hi[1, 1] * 1000 / S,
-                  hi[1, 2] / S, hi[2, 0] * 1000, hi[2, 1] * 1000, 0, 0])
+                  hi[1, 2] / S, hi[2, 0] * 1000, hi[2, 1] * 1000, 0, 0, 0, 0, 0, 0, 0])
     eq = cv2.createCLAHE(3, (8, 8)).apply
 
     def warp():
-        m = _cam(p, _GRID, c, S).reshape(H, W, 2).astype(np.float32)
-        x, y = m[..., 0], m[..., 1]
-        return cv2.remap(q, m, None, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT), (x > 2) & (y > 2) & (x < qw - 3) & (y < qh - 3)
+        m = np.ascontiguousarray(_cam(p, _GRID, c, S).T.reshape(2, H // 8 + 1, W // 8 + 1), np.float32)
+        x, y = map(_between, m)
+        return cv2.remap(q, x, y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT), (x > 2) & (y > 2) & (x < qw - 3) & (y < qh - 3)
 
     P = cv2.goodFeaturesToTrack(cv2.GaussianBlur(r.g, (0, 0), 1), 3000, .004, 6)
     a = eq(cv2.GaussianBlur(r.g, (0, 0), 1))
-    good = 0
-    for win, scale in ((31, 3), (21, 1.5), (15, .7), (15, .5)):
+    lines = _edges(r.g); good = 0
+    for win, scale in ((31, 3), (21, 2.5), (21, 1.5), (15, 1.2), (15, 1)):
         b = eq(cv2.cvtColor(warp()[0], cv2.COLOR_BGR2GRAY)); k = dict(winSize=(win, win), maxLevel=2)
         t, s1, _ = cv2.calcOpticalFlowPyrLK(a, b, P, None, **k)
         u, s2, _ = cv2.calcOpticalFlowPyrLK(b, a, t, None, **k)
         ok = (s1[:, 0] > 0) & (s2[:, 0] > 0) & (np.abs(u - P).max((1, 2)) < .3) & (np.abs(t - P).max((1, 2)) < win)
         if ok.sum() < 25:
             return 0, None, None
-        p, n = _fit(P[ok, 0].astype(float), _cam(p, t[ok, 0].astype(float) / 1000, c, S), p, c, S, scale)
+        Xe, Ye, Ne = [], [], []
+        for pts, flat in lines:
+            d, sure = _slide(a, b, pts, win // 2) if flat else _slide(a.T, b.T, pts, win // 2)
+            x = pts[sure].astype(float); d = d[sure]; across, along = np.array([[0, 1.], [1., 0]]) if flat else np.array([[1., 0], [0, 1.]])
+            x = x if flat else x[:, ::-1]; to = x + d[:, None] * across; T = _cam(p, (to + along) / 1000, c, S) - _cam(p, (to - along) / 1000, c, S)
+            Xe.append(x); Ye.append(_cam(p, to / 1000, c, S)); Ne.append(np.stack([-T[:, 1], T[:, 0]], 1) / np.sqrt((T * T).sum(1, keepdims=True)))
+        p, n = _fit(P[ok, 0].astype(float), _cam(p, t[ok, 0].astype(float) / 1000, c, S), p, c, S, scale, *map(np.concatenate, (Xe, Ye, Ne)))
         good = ok.sum() / (.3 + np.median(n))
     return (good, *warp())
 

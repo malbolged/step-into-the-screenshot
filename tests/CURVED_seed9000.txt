@@ -1,0 +1,72 @@
+kept calc0 calc0 same 0.13 curve 0.25 RIGHT
+kept calc1 calc1 same 0.09 curve 0.40 RIGHT
+kept calc2 calc2 same 0.15 curve 0.52 RIGHT
+kept calc3 calc3 same 0.1 curve 0.49 RIGHT
+kept deskA0 deskA0 same 0.26 curve 0.30 RIGHT
+kept deskA1 deskA1 same 0.15 curve 0.47 RIGHT
+kept deskA2 deskA2 same 0.14 curve 0.27 RIGHT
+kept deskA3 deskA3 same 0.38 curve 0.33 RIGHT
+kept deskB0 deskB0 same 0.25 curve 0.43 RIGHT
+kept deskB1 deskB1 same 0.27 curve 0.44 RIGHT
+kept deskB2 deskB2 same 0.34 curve 0.51 RIGHT
+kept deskB3 deskB3 same 0.37 curve 0.49 RIGHT
+kept editor0 editor0 same 0.29 curve 0.44 RIGHT
+kept editor1 editor1 same 0.3 curve 0.50 RIGHT
+kept editor2 editor2 same 0.47 curve 0.29 RIGHT
+kept editor3 editor3 same 0.14 curve 0.52 RIGHT
+kept files0 files0 same 0.09 curve 0.47 RIGHT
+kept files1 files1 same 0.15 curve 0.36 RIGHT
+kept files2 files2 same 0.07 curve 0.26 RIGHT
+kept files3 None nothing None curve 0.25 
+kept gimp0 gimp0 same 0.59 curve 0.32 RIGHT
+kept gimp1 gimp1 same 0.5 curve 0.25 RIGHT
+kept gimp2 gimp2 same 0.78 curve 0.36 RIGHT
+kept gimp3 gimp3 same 0.71 curve 0.35 RIGHT
+kept impress0 impress0 same 0.24 curve 0.38 RIGHT
+kept impress1 impress1 same 0.17 curve 0.39 RIGHT
+kept impress2 impress2 same 0.13 curve 0.17 RIGHT
+kept impress3 impress3 same 0.3 curve 0.25 RIGHT
+kept inkscape0 inkscape0 same 0.33 curve 0.32 RIGHT
+kept inkscape1 None nothing None curve 0.37 
+kept inkscape2 inkscape2 same 0.33 curve 0.38 RIGHT
+kept inkscape3 inkscape3 same 0.2 curve 0.33 RIGHT
+kept pdf0 pdf0 same 0.07 curve 0.31 RIGHT
+kept pdf1 pdf1 same 0.5 curve 0.33 RIGHT
+kept pdf2 pdf2 same 0.06 curve 0.26 RIGHT
+kept pdf3 pdf3 same 0.03 curve 0.53 RIGHT
+kept terminal0 terminal0 same 0.34 curve 0.30 RIGHT
+kept terminal1 terminal1 same 0.16 curve 0.46 RIGHT
+kept terminal2 terminal2 same 0.36 curve 0.50 RIGHT
+kept terminal3 terminal3 same 0.38 curve 0.23 RIGHT
+kept web0 web0 same 0.07 curve 0.18 RIGHT
+kept web1 web1 same 0.12 curve 0.25 RIGHT
+kept web2 web2 same 0.09 curve 0.38 RIGHT
+kept web3 web3 same 0.09 curve 0.48 RIGHT
+kept writer0 writer0 same 0.1 curve 0.37 RIGHT
+kept writer1 writer1 same 0.07 curve 0.15 RIGHT
+kept writer2 writer2 same 0.11 curve 0.26 RIGHT
+kept writer3 writer3 same 0.17 curve 0.51 RIGHT
+never calc4 calc2 differs 1.19 curve 0.43 
+never calc5 calc2 differs 1.01 curve 0.22 
+never deskA4 deskA3 differs 2.47 curve 0.28 
+never deskA5 deskA2 differs 1.38 curve 0.27 
+never deskB4 deskB3 differs 3.59 curve 0.46 
+never deskB5 deskB3 differs 2.2 curve 0.38 
+never editor4 editor0 differs 2.0 curve 0.48 
+never editor5 editor0 differs 2.99 curve 0.54 
+never files4 files0 differs 1.35 curve 0.44 
+never files5 files3 differs 1.62 curve 0.46 
+never gimp4 gimp3 differs 3.74 curve 0.39 
+never gimp5 gimp3 same 0.38 curve 0.42 
+never impress4 impress1 differs 1.67 curve 0.20 
+never impress5 impress1 differs 2.09 curve 0.48 
+never inkscape4 inkscape0 differs 3.88 curve 0.30 
+never inkscape5 inkscape3 same 0.47 curve 0.52 
+never pdf4 pdf1 differs 2.27 curve 0.31 
+never pdf5 pdf1 differs 1.69 curve 0.34 
+never terminal4 terminal3 differs 1.69 curve 0.37 
+never terminal5 terminal3 differs 2.14 curve 0.39 
+never web4 web3 differs 2.42 curve 0.20 
+never web5 web3 differs 2.1 curve 0.44 
+never writer4 writer0 differs 2.01 curve 0.33 
+never writer5 writer0 differs 2.6 curve 0.34 
