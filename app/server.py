@@ -190,12 +190,18 @@ async def page(q):
 async def room(p):
     """free a place if every desk is taken: first a desk whose page is closed, then one that nobody has touched for a while"""
     if p.desk or p.coming: return True
-    run = [x for x in people.values() if x.desk or x.coming]; free = int(re.search(r'MemAvailable:\s+(\d+)', open('/proc/meminfo').read()).group(1)) / 1e6
+    run = [x for x in people.values() if x.desk or x.coming]; free = spare_gb()
     if len(run) >= MAX_DESKS or free < 1.2:     # a desk takes about 0.4 GB
         idle = sorted((x for x in run if x.desk and not x.lock.locked() and (not x.links or time.time() - x.moved > SPARE)), key=lambda x: (bool(x.links), x.moved))
         if not idle: return False
         p.coming = True; await park(idle[0])
     p.coming = True; return True
+
+
+def spare_gb():
+    """memory programs could still get. Not MemAvailable: a Sprite shows little of it, and gives more the moment it is needed"""
+    m = {k: int(v) / 1e6 for k, v in re.findall(r'(\w+):\s+(\d+)', open('/proc/meminfo').read())}
+    return m['MemTotal'] - sum(m.get(k, 0) for k in ('AnonPages', 'Shmem', 'Slab', 'PageTables', 'KernelStack'))
 
 
 @R.post('/api/begin')

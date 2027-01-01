@@ -12,7 +12,7 @@ COPY seed /seed
 RUN python3 /seed/make.py
 COPY app /app
 COPY web /web
-RUN chmod +x /app/ns.sh && mkdir -p /data /run/desk
+RUN chmod +x /app/ns.sh /app/start.sh && mkdir -p /data /run/desk
 ENV PORT=8080 MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=67108864
 EXPOSE 8080
-ENTRYPOINT ["/usr/bin/tini","--","python3","/app/server.py"]
+ENTRYPOINT ["/usr/bin/tini","--","/app/start.sh"]
