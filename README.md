@@ -86,7 +86,7 @@ Other tests: one desk cannot reach another or the internet (`walls.py`), the ema
 
 On the live Sprite, `save.py` and the demo film both worked, rebuilding in 1.9 seconds. The long journey test ran only on a local copy.
 
-**Not tested yet:** photos from a real phone, and a real email to the AgentMail inbox (the app reads the real inbox, but the answers were only tested against a stand-in). Every phone photo in these tests was made by a program.
+**One real phone photo, by real email:** sent to the live Sprite's AgentMail inbox, answered in about 40 seconds. It found the right moment, but wrongly marked six places as different, because the monitor was curved and the matcher expects a flat one. On computer-made photos of curved monitors ([`curved.py`](tests/curved.py)) it finds the right moment in 45 of 48, but calls only 1 of them the same. So with a curved monitor, expect "Close, but not the same", and look at the two pictures before you open it. Every other phone photo in these tests was made by a program.
 
 ## What it cannot do
 

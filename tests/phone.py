@@ -1,6 +1,6 @@
 # Emulated hand-held phone photo of a 1280x800 picture shown full screen on an LCD.
 import cv2,numpy as np
-def photo(im,seed):
+def photo(im,seed,curve=0):          # curve: how curved the monitor is, as (width of the picture) / (radius); 0 is flat
     r=np.random.default_rng(seed); U=r.uniform; info={}
     lin=(im.astype(np.float32)/255)**2.2
     S=np.zeros((2400,3840,3),np.float32)                       # every screen pixel becomes three coloured stripes
@@ -18,6 +18,12 @@ def photo(im,seed):
     yy,xx=np.mgrid[:H,:W].astype(np.float32); k=U(-.02,.02); dx,dy=(xx-W/2)/(W/2),(yy-H/2)/(W/2); g=1+k*(dx*dx+dy*dy)   # lens bending
     X,Y=W/2+(xx-W/2)*g,H/2+(yy-H/2)*g; d=Hm[2,0]*X+Hm[2,1]*Y+Hm[2,2]
     mx,my=((Hm[0,0]*X+Hm[0,1]*Y+Hm[0,2])/d).astype(np.float32),((Hm[1,0]*X+Hm[1,1]*Y+Hm[1,2])/d).astype(np.float32)
+    if curve:                                                  # the sides come towards the camera; find by repetition which screen spot each photo spot sees
+        rad=w/curve; Rf=Rm.T.astype(np.float32)
+        for _ in range(8):
+            s_=(mx/3840-.5)*w; v=(my/2400-.5)*h; Q=np.stack([rad*np.sin(s_/rad),v,-rad*(1-np.cos(s_/rad))],-1).astype(np.float32)@Rf; Q[...,2]+=f; F=np.stack([s_,v,0*v],-1).astype(np.float32)@Rf; F[...,2]+=f
+            X2=X-(Q[...,0]/Q[...,2]-F[...,0]/F[...,2])*f; Y2=Y-(Q[...,1]/Q[...,2]-F[...,1]/F[...,2])*f; d=Hm[2,0]*X2+Hm[2,1]*Y2+Hm[2,2]
+            mx,my=((Hm[0,0]*X2+Hm[0,1]*Y2+Hm[0,2])/d).clip(-2000,6000).astype(np.float32),((Hm[1,0]*X2+Hm[1,1]*Y2+Hm[1,2])/d).clip(-2000,5000).astype(np.float32)
     frame=cv2.copyMakeBorder(S,90,90,90,90,0,value=(.01,.01,.01)); wall=[float(U(.03,.3)) for _ in range(3)]
     I=cv2.remap(frame,mx+90,my+90,cv2.INTER_LINEAR,borderMode=0,borderValue=wall)
     for _ in range(r.integers(0,3)):                           # reflections: a window or lamp
