@@ -1,0 +1,16 @@
+8d3d44457e723912dfadf8c1946a19de *app/desk.py
+a113eaca63f0d1fdcdc5e1a6e8c3a94b *app/editing.png
+cd99dc86caa134fe6780611b5b535874 *app/empty.html
+7e16bcaaa2a374ffab7c44c63a6b9f38 *app/mail.py
+175f2327943d2d2d818c9e4ec85ad809 *app/match.py
+e8faf710769f4dde12fd11432cd1e574 *app/ns.sh
+922d16951b9ab2716dbdf1f62178da3e *app/office.py
+9b2b5320b5e4c44669801c6a30a1c696 *app/openbox.xml
+6c75e48af49e775d328eaf323b01b424 *app/server.py
+78700b9fa4603eeb1f62651d0ce3cae0 *app/tmux.conf
+a9f7199f8724c3992a1b520fa4b2534f *app/wreck.sh
+07ea72215010cb1b125b01df2d0ece45 *web/app.js
+5d6b27240173a5612f334080b6eec43e *web/index.html
+4d8a07d8ec944bb27d77f838993cfe72 *web/phone.html
+fbce31f14d275d3793beebb124f22cae *web/style.css
+7fd87ddad8dccffe1a9b254eb436740d *seed/make.py

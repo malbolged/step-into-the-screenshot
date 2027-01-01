@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photograph the desk</title><link rel="stylesheet" href="/web/style.css">
+<main class="phone"><h1>Photograph the desk</h1><p>Fill the picture with the computer screen. Tilted is fine.</p>
+<label class="btn main"><span>Take the photo</span><input id="f" type="file" accept="image/*" capture="environment" hidden></label><p id="s" role="status"></p></main>
+<script>f.onchange=async()=>{if(!f.files[0])return;s.textContent='Sending…';try{const r=await fetch(location.pathname,{method:'POST',body:f.files[0]});s.textContent=await r.text()}catch{s.textContent='The connection dropped. Please try again.'}f.value=''}</script></html>

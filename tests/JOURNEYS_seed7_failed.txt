@@ -1,0 +1,23 @@
+{"n": 1, "extra": ["files"], "wrecked": true, "picture": "photo", "find_s": 4.5, "said_same": true, "worst": 0.19, "right": true, "shown": [2], "open_s": 2.4, "same_px": 99.98, "windows": [4, 4], "lost": [], "editable": true, "PASS": true}
+{"n": 0, "extra": ["terminal", "letter"], "wrecked": true, "picture": "photo", "find_s": 3.8, "said_same": true, "worst": 0.19, "right": true, "shown": [0], "open_s": 2.0, "same_px": 99.99, "windows": [4, 4], "lost": [], "editable": true, "PASS": true}
+{"n": 2, "extra": ["terminal", "sheet", "letter"], "wrecked": true, "picture": "shot", "find_s": 4.0, "said_same": true, "worst": 0.12, "right": true, "shown": [1], "open_s": 2.8, "same_px": 99.99, "windows": [5, 5], "lost": [], "editable": true, "PASS": true}
+{"n": 3, "extra": ["terminal", "files", "letter"], "wrecked": true, "picture": "crop", "find_s": 3.7, "said_same": true, "worst": 0.05, "right": true, "shown": [0], "open_s": 3.3, "same_px": 99.99, "windows": [4, 4], "lost": [], "editable": true, "PASS": true}
+{"n": 4, "extra": ["terminal"], "wrecked": true, "picture": "photo", "find_s": 5.3, "said_same": true, "worst": 0.28, "right": true, "shown": [1], "open_s": 2.4, "same_px": 99.99, "windows": [4, 4], "lost": [], "editable": true, "PASS": true}
+{"n": 5, "extra": ["files", "sheet"], "wrecked": true, "picture": "photo", "find_s": 3.6, "said_same": true, "worst": 0.14, "right": true, "shown": [0], "open_s": 2.1, "same_px": 99.98, "windows": [4, 4], "lost": [], "editable": true, "PASS": true}
+{"n": 6, "extra": ["terminal", "letter"], "wrecked": true, "picture": "shot", "find_s": 2.9, "said_same": true, "worst": 0.05, "right": true, "shown": [0], "open_s": 5.8, "same_px": 92.83, "windows": [4, 4], "lost": [], "editable": true, "PASS": false}
+{"n": 7, "extra": ["files", "letter", "terminal"], "wrecked": true, "picture": "crop", "find_s": 13.0, "said_same": true, "worst": 0.05, "right": true, "shown": [2], "open_s": 4.7, "same_px": 99.87, "windows": [6, 6], "lost": [], "editable": true, "PASS": true}
+{"n": 8, "extra": ["files", "sheet"], "wrecked": true, "picture": "photo", "find_s": 4.1, "said_same": true, "worst": 0.21, "right": true, "shown": [1], "open_s": 3.0, "same_px": 99.98, "windows": [5, 5], "lost": [], "editable": true, "PASS": true}
+Unclosed client session
+client_session: <aiohttp.client.ClientSession object at 0x77a455cdafd0>
+{"n": 10, "error": "RuntimeError('begin 504 ')"}
+{"n": 11, "error": "TimeoutError()"}
+{"n": 12, "error": "TimeoutError()"}
+{"n": 13, "error": "TimeoutError()"}
+{"n": 14, "error": "TimeoutError()"}
+{"n": 9, "error": "TimeoutError()"}
+{"n": 15, "error": "TimeoutError()"}
+{"n": 16, "error": "TimeoutError()"}
+{"n": 18, "error": "TimeoutError()"}
+{"n": 17, "error": "TimeoutError()"}
+{"n": 19, "error": "TimeoutError()"}
+PASSED 8 of 20 | opened wrong while saying the same: 0

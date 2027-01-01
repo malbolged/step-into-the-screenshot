@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><title>Shelf</title>
+<style>body{font:15px "Liberation Sans",sans-serif;margin:0;background:#f6f1e7;color:#33241a}h1{margin:0;padding:12px 16px;background:#7a4b2a;color:#fff;font-size:19px}table{width:100%;border-collapse:collapse}td{padding:6px 16px;border-bottom:1px solid #e2d6c3}td:nth-child(2){width:150px;text-align:right}button{font:700 15px sans-serif;width:28px;height:26px;border:1px solid #b89b7c;background:#fff;border-radius:5px}b{display:inline-block;width:44px;text-align:center}label{display:block;padding:10px 16px}input{font:inherit;width:300px;padding:5px;border:1px solid #b89b7c;border-radius:5px}</style>
+<h1>What is on the shelf</h1><table id=t></table><label>Message for the window: <input id=m placeholder="Back at 2"></label>
+<script>
+const S=JSON.parse(localStorage.shelf||'{"Sourdough":6,"Croissant":14,"Rye loaf":2,"Cinnamon bun":9,"Mince pie":24}')
+m.value=localStorage.msg||'';m.oninput=()=>localStorage.msg=m.value
+function draw(){t.innerHTML='';for(const k in S){const r=t.insertRow();r.insertCell().textContent=k;const c=r.insertCell();for(const d of[-1,0,1]){const e=document.createElement(d?'button':'b');e.textContent=d?(d>0?'+':'−'):S[k];if(d)e.onclick=()=>{S[k]=Math.max(0,S[k]+d);localStorage.shelf=JSON.stringify(S);draw()};c.append(e)}}}
+draw()
+</script>
