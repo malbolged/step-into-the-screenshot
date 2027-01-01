@@ -2,7 +2,7 @@
 Frames and frames.txt go to /tmp/film; then: ffmpeg -f concat -safe 0 -i frames.txt -vf "fps=30,pad=1920:1200:240:0:0xd3dde1,format=yuv420p" demo.mp4"""
 import asyncio, aiohttp, base64, cv2, json, os, shutil, subprocess, sys, time
 sys.path.insert(0, '/tests'); import phone
-B = 'http://127.0.0.1:8080'; O = '/tmp/film'; shutil.rmtree(O, True); os.makedirs(O)
+B = os.environ.get('URL', 'http://127.0.0.1:8080'); O = '/tmp/film'; shutil.rmtree(O, True); os.makedirs(O)
 STYLE = """.monitor{width:1072px!important}#cap{position:fixed;left:0;right:0;bottom:0;height:92px;display:grid;place-content:center;text-align:center;background:#14232b;color:#fff;font:700 27px system-ui;z-index:99999;padding:0 30px;pointer-events:none}
 #cur{position:fixed;z-index:99999;width:26px;height:26px;border-radius:50%;background:#ff5a1f99;border:3px solid #fff;box-shadow:0 0 0 2px #14232b;margin:-13px;pointer-events:none;left:720px;top:600px}#big{position:fixed;inset:0 0 92px;background:#14232b;display:grid;place-content:center;z-index:9999}#big img{max-height:1060px;max-width:1380px}"""
 async def main():
@@ -50,7 +50,7 @@ async def main():
             await js("{const s=document.createElement('style');s.textContent=%s;document.head.append(s);for(const i of ['cap','cur']){const d=document.createElement('div');d.id=i;document.body.append(d)}}" % json.dumps(STYLE))
             await js("window.cap=document.getElementById('cap');window.cur=document.getElementById('cur')"); await js("dispatchEvent(new Event('resize'))"); await asyncio.sleep(1)
             on = True; await cdp('Page.startScreencast', format='jpeg', quality=92, maxWidth=1440, maxHeight=1200, everyNthFrame=1)
-            await cap('This is a real computer, running inside a web page.', 3); await cap('Let me make a mess of it that is mine.')
+            await cap('This is a real computer on a Fly.io Sprite, inside a web page.', 3); await cap('Let me make a mess of it that is mine.')
             await on_desk(330, 302); await write('140'); await key('Enter', 'Enter'); await asyncio.sleep(1)
             for _ in range(3): await on_desk(1236, 181)
             await on_desk(1067, 381); await write('Keep two rye loaves for Nadia')

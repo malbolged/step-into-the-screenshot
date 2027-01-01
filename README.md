@@ -8,7 +8,9 @@ You get a real Linux desktop in your browser: a spreadsheet, a web page, notes, 
 
 *This example is a computer-made phone photo (see [tests/phone.py](tests/phone.py)). It ships with the app, so you can press "Try the example" without taking a picture.*
 
-**[Watch the demo (71 seconds)](demo.mp4).** It was recorded on a local copy, not on a Sprite. The phone photo in it is computer-made.
+**Live on a Sprite: https://step-into-the-screenshot-cavgt.sprites.app**
+
+**[Watch the demo (74 seconds)](demo.mp4).** It was recorded on that Sprite. The phone photo in it is computer-made.
 
 ## Try it
 
@@ -47,12 +49,15 @@ Then open http://localhost:8080. Email stays off without a Sprite.
 
 ## Run it on a Sprite
 
-> These steps follow the Sprites 2 documentation. They have not been run yet.
+The live copy was set up like this, with `fly` v0.5.45:
 
-1. Push the image to a registry, for `linux/amd64`, with a version tag.
-2. Create a Sprite from that image, with an `http` service on port 8080, and make its URL public.
-3. In the Fly.io dashboard, set up the AgentMail connector and give this Sprite access to it.
-4. Set `PUBLIC_URL` to the Sprite's address, so that links in emails and QR codes are right.
+```sh
+fly sprites create -o ORG step-into-the-screenshot --image ghcr.io/malbolged/step-into-the-screenshot:v4 --service http:8080 --idle-timeout 2m --skip-console
+fly sprites config update -o ORG step-into-the-screenshot --url-auth public
+fly sprites exec -o ORG -s step-into-the-screenshot -- sh -c 'echo PUBLIC_URL=https://YOUR-SPRITE.sprites.app > /data/env; pkill -f /app/server.py'
+```
+
+The image is built by [a GitHub workflow](.github/workflows/image.yml) and starts by itself. For email, add the AgentMail connector in the Fly.io dashboard and give it the name prefix `step`. An inbox key that may only read and send is enough.
 
 The key for the mailbox stays with Fly.io. The app only talks to the connector gateway, and never sees a key. It reads two things from an email: a desk code in the subject, and the first picture.
 
@@ -79,7 +84,9 @@ An earlier, harder test of the matching alone used 96 computer-made phone photos
 
 Other tests: one desk cannot reach another or the internet (`walls.py`), the email road against a stand-in mailbox (`letters.py`), the page in a real browser (`page.py`), the "Save a screenshot" button and the file picker (`save.py`), more visitors than desks (`crowd.py`), forgotten tabs (`idle.py`), memory (`memory.py`). Start a test server with `sh tests/up.sh`, then run one with `docker exec step python3 /tests/walls.py`.
 
-**Not tested yet:** photos from a real phone, a real AgentMail inbox, and running on a real Sprite. Every phone photo in these tests was made by a program.
+On the live Sprite, `save.py` and the demo film both worked, rebuilding in 1.9 seconds. The long journey test ran only on a local copy.
+
+**Not tested yet:** photos from a real phone, and a real email to the AgentMail inbox (the app reads the real inbox, but the answers were only tested against a stand-in). Every phone photo in these tests was made by a program.
 
 ## What it cannot do
 
