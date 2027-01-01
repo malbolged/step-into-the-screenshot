@@ -8,6 +8,8 @@ You get a real Linux desktop in your browser: a spreadsheet, a web page, notes, 
 
 *This example is a computer-made phone photo (see [tests/phone.py](tests/phone.py)). It ships with the app, so you can press "Try the example" without taking a picture.*
 
+**[Watch the demo (71 seconds)](demo.mp4).** It was recorded on a local copy, not on a Sprite. The phone photo in it is computer-made.
+
 ## Try it
 
 1. Change something on the desk.
@@ -75,9 +77,9 @@ The main test is a journey: use the desk at random, stop at three moments, delet
 
 An earlier, harder test of the matching alone used 96 computer-made phone photos of 12 kinds of screen. It **failed** its own mark. 91 were matched and accepted, but one never-kept drawing was accepted because the changed shape was out of view, and PDF pages managed only 4 of 8. The matcher was improved afterwards on those same photos, so it has no fresh result on all 12 kinds.
 
-Other tests: one desk cannot reach another or the internet (`walls.py`), the email road against a stand-in mailbox (`letters.py`), the page in a real browser (`page.py`), more visitors than desks (`crowd.py`), forgotten tabs (`idle.py`), memory (`memory.py`). Start a test server with `sh tests/up.sh`, then run one with `docker exec step python3 /tests/walls.py`.
+Other tests: one desk cannot reach another or the internet (`walls.py`), the email road against a stand-in mailbox (`letters.py`), the page in a real browser (`page.py`), the "Save a screenshot" button and the file picker (`save.py`), more visitors than desks (`crowd.py`), forgotten tabs (`idle.py`), memory (`memory.py`). Start a test server with `sh tests/up.sh`, then run one with `docker exec step python3 /tests/walls.py`.
 
-**Not tested yet:** photos from a real phone. Every phone photo in these tests was made by a program.
+**Not tested yet:** photos from a real phone, a real AgentMail inbox, and running on a real Sprite. Every phone photo in these tests was made by a program.
 
 ## What it cannot do
 
