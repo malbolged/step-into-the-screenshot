@@ -1,6 +1,6 @@
 """the "Save a screenshot" button in a real (headless) browser: a file lands in the downloads, and that file opens its moment"""
 import asyncio, aiohttp, glob, os, shutil, subprocess, time
-B = 'http://127.0.0.1:8080'; D = '/tmp/down'; shutil.rmtree(D, True); os.makedirs(D)
+B = os.environ.get('URL', 'http://127.0.0.1:8080'); D = '/tmp/down'; shutil.rmtree(D, True); os.makedirs(D)
 async def main():
     c = subprocess.Popen(['chromium', '--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9335', '--remote-allow-origins=*', '--user-data-dir=/tmp/save-%d' % os.getpid(), 'about:blank'], stdout=-3, stderr=-3)
     try:
